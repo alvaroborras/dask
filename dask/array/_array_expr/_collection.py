@@ -20,6 +20,7 @@ from dask.array._array_expr._expr import (
 from dask.array._array_expr._io import FromArray, FromGraph
 from dask.array.core import (
     T_IntOrNaN,
+    _matrix_transpose_axes,
     _should_delegate,
     check_if_handled_given_other,
     finalize,
@@ -329,6 +330,10 @@ class Array(DaskMethodsMixin):
     @property
     def T(self):
         return self.transpose()
+
+    @property
+    def mT(self) -> Array:
+        return self.transpose(_matrix_transpose_axes(self.ndim))
 
     def rechunk(
         self,

@@ -199,6 +199,12 @@ def implements(*numpy_functions):
     return decorator
 
 
+def _matrix_transpose_axes(ndim: int) -> tuple[int, ...]:
+    if ndim < 2:
+        raise ValueError("matrix transpose with ndim < 2 is undefined")
+    return (*range(ndim - 2), -1, -2)
+
+
 def _should_delegate(self, other) -> bool:
     """Check whether Dask should delegate to the other.
     This implementation follows NEP-13:
@@ -2198,6 +2204,18 @@ class Array(DaskMethodsMixin):
     @property
     def T(self):
         return self.transpose()
+
+    @property
+    def mT(self) -> Array:
+        """Transpose the last two axes, leaving any batch axes unchanged.
+
+        Examples
+        --------
+        >>> import dask.array as da
+        >>> da.ones((2, 3, 4), chunks=2).mT.shape
+        (2, 4, 3)
+        """
+        return self.transpose(_matrix_transpose_axes(self.ndim))
 
     def transpose(self, *axes):
         """Reverse or permute the axes of an array. Return the modified array.

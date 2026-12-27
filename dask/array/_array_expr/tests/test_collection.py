@@ -106,6 +106,18 @@ def test_from_array():
     assert d.chunks == ((5, 5), (5, 5))
 
 
+@pytest.mark.normal_and_array_expr
+def test_matrix_transpose() -> None:
+    x = np.arange(24).reshape(2, 3, 4)
+    a = da.from_array(x, chunks=2)
+    assert_eq(a.mT, x.swapaxes(-1, -2))
+    assert a.mT.chunks == (a.chunks[0], a.chunks[2], a.chunks[1])
+
+    for shape in [(), (3,)]:
+        with pytest.raises(ValueError, match="matrix transpose"):
+            da.ones(shape, chunks=2).mT
+
+
 @pytest.mark.array_expr
 def test_is_dask_collection_doesnt_materialize():
     class ArrayTest(Array):
